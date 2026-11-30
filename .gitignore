@@ -1,0 +1,119 @@
+# ==========================================
+# Flutter / Dart
+# ==========================================
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code related
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+
+# Web related
+lib/generated_plugin_registrant.dart
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.gradle
+/android/local.properties
+/android/key.properties
+/android/app/google-services.json
+
+# iOS/macOS related
+/ios/Flutter/App.framework
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/ephemeral/
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/flutter_export_environment.sh
+/macos/Flutter/GeneratedPluginRegistrant.swift
+/macos/Pods/
+/macos/Flutter/ephemeral/
+
+# ==========================================
+# React / Vite / Node.js (Admin Dashboard)
+# ==========================================
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production builds
+dist/
+build/
+
+# Local env files
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vite cache
+.vite/
+
+# ==========================================
+# Secrets & Environment (CRITICAL)
+# ==========================================
+# Ignore any .env files holding API keys or secrets
+!.env.example
+
+# Firebase config (If you keep these local and don't want them public)
+# Note: google-services.json and GoogleService-Info.plist are usually committed 
+# for standard Flutter apps, but if you want to hide your Firebase project config, uncomment these:
+# google-services.json
+# GoogleService-Info.plist
+# firebase_options.dart
+
+# Cloudinary or other API keys (if stored in a local config file)
+config/secrets.json
+
+# ==========================================
+# OS Generated Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+config.bat

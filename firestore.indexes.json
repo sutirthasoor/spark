@@ -1,0 +1,76 @@
+{
+ "indexes": [
+  {
+   "collectionGroup": "snaps",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "sender",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "snaps",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "expireAt",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "recipients",
+   "queryScope": "COLLECTION_GROUP",
+   "fields": [
+    {
+     "fieldPath": "state",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "expiresAt",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "users",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "premium",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "premiumUntil",
+     "order": "ASCENDING"
+    }
+   ]
+  }
+ ],
+ "fieldOverrides": [
+  {
+   "collectionGroup": "messages",
+   "fieldPath": "at",
+   "indexes": [
+    {
+     "order": "ASCENDING",
+     "queryScope": "COLLECTION"
+    },
+    {
+     "order": "ASCENDING",
+     "queryScope": "COLLECTION_GROUP"
+    }
+   ]
+  }
+ ]
+}
