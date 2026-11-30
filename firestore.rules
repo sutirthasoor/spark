@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function staff() { return signedIn() && request.auth.token.get('role', '') in ['admin', 'moderator']; }
+    function isAdminRole() { return signedIn() && request.auth.token.get('role', '') == 'admin'; }
+    function isAdult(dob) {
+      return dob is timestamp &&
+        dob <= timestamp.date(request.time.year - 18, request.time.month, request.time.day);
+    }
+    match /profiles/{u} {
+      allow read: if signedIn();
+      allow create: if me() == u && isAdult(request.resource.data.dob) && request.resource.data.status == 'active'
+                    && !('verifiedPhoto' in request.resource.data) && !('verifiedId' in request.resource.data) && !('boostUntil' in request.resource.data);
+      allow update: if me() == u && (
+        (isAdult(request.resource.data.dob) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status','verifiedPhoto','verifiedId','boostUntil','statusReason']))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'deletion_requested'));
+      allow delete: if me() == u;
+    }
+    match /users/{u} {
+      allow read: if me() == u;
+      allow create: if me() == u && !('premium' in request.resource.data);
+      allow update: if me() == u && !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['premium','premiumUntil','likesCount','superCount','quotaDay','lastSwipe','frDay','frCount']);
+    }
+    // likes/passes/matches/friend_requests(create)/snap open are written by the Express server only
+    match /likes/{id} { allow read: if signedIn() && resource.data.from == me(); }
+    match /passes/{id} { allow read: if signedIn() && resource.data.from == me(); }
+    match /matches/{id} {
+      allow read: if me() in resource.data.users;
+      allow update: if me() in resource.data.users && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','lastAt']);
+      match /messages/{m} {
+        function m1() { return get(/databases/$(db)/documents/matches/$(id)).data; }
+        allow read: if me() in m1().users;
+        allow create: if me() in m1().users && m1().status == 'active' && request.resource.data.sender == me();
+        allow update: if me() in m1().users && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy']);
+      }
+    }
+    match /friend_requests/{id} {
+      allow read: if me() == resource.data.from || me() == resource.data.to;
+      allow update: if resource.data.to == me();
+      allow delete: if me() == resource.data.from || me() == resource.data.to;
+    }
+    match /friendships/{id} {
+      allow read: if me() in resource.data.users;
+      allow create: if me() in request.resource.data.users
+        && exists(/databases/$(db)/documents/friend_requests/$((request.resource.data.users[0] == me() ? request.resource.data.users[1] : request.resource.data.users[0]) + '_' + me()));
+      allow delete: if me() in resource.data.users;
+    }
+    match /snaps/{id} {
+      allow read: if me() == resource.data.sender || me() in resource.data.recipients || staff();
+      allow create: if request.resource.data.sender == me() && request.resource.data.status == 'sent';
+      allow delete: if resource.data.sender == me();
+      match /recipients/{r} {
+        function sn() { return get(/databases/$(db)/documents/snaps/$(id)).data; }
+        allow read: if me() == r || me() == sn().sender;
+        allow create: if me() == sn().sender && request.resource.data.viewCount == 0;
+        allow delete: if me() == sn().sender;
+      }
+    }
+    match /blocks/{id} {
+      allow read: if signedIn() && (resource.data.blocker == me() || resource.data.blocked == me());
+      allow create: if request.resource.data.blocker == me();
+      allow delete: if resource.data.blocker == me();
+    }
+    match /reports/{id} { allow create: if request.resource.data.reporter == me(); allow read: if staff(); }
+    match /appeals/{id} { allow create: if request.resource.data.uid == me(); allow read: if staff() || resource.data.uid == me(); }
+    match /verifications/{u} { allow create, update: if me() == u && request.resource.data.status == 'pending'; allow read: if me() == u || staff(); }
+    match /region_changes/{id} { allow create: if request.resource.data.uid == me(); allow read: if staff(); }
+    // Public config (read by app, written by admins)
+    match /config/{d} { allow read: if signedIn(); allow write: if isAdminRole(); }
+    match /plans/{d} { allow read: if signedIn(); allow write: if isAdminRole(); }
+    match /cms/{d} { allow read: if signedIn() && (resource.data.published == true || staff()); allow write: if isAdminRole(); }
+    match /subscriptions/{d} { allow read: if staff() || me() == d; }
+    match /audit_logs/{d} { allow read: if isAdminRole(); allow create: if staff() && request.resource.data.actor == me(); }
+    match /admin_users/{d} { allow read: if staff(); }
+    match /system/{d} { allow read: if staff(); }
+  }
+}
